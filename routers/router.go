@@ -8,18 +8,18 @@ import (
 )
 
 func SetupRouter() *gin.Engine {
-	router := gin.Default()
+	r := gin.Default()
 
-	router.Use(auth.SimpleAuthMiddleware())
+	r.Use(auth.SimpleAuthMiddleware())
 
-	api := router.Group("/api/v1")
+	//api := router.Group("/api/v1")
 	{
-		api.POST("/users", controller.CreateUser)
-		api.GET("/users", controller.GetAllUsers)
-		api.GET("/users/:id", controller.GetUser)
-		api.PUT("/users/:id", controller.UpdateUser)
-		api.DELETE("/users/:id", controller.DeleteUser)
+		r.POST("/users", controller.CreateUser)
+		r.GET("/users", controller.GetAllUsers)
+		r.GET("/users/:id", controller.GetUser)
+		r.PUT("/users/:id", controller.UpdateUser)
+		r.DELETE("/users/:id", controller.DeleteUser)
 	}
 
-	return router
+	return r
 }
