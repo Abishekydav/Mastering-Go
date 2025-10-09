@@ -11,7 +11,7 @@ import (
 func main() {
 	cfg := config.LoadConfig()
 
-	auth.Init(cfg)
+	//auth.Init(cfg)
 
 	if err := auth.InitializeDummyAuth(); err != nil {
 		log.Fatal("Failed to initialize dummy auth:", err)

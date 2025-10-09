@@ -10,11 +10,10 @@ import (
 func SetupRouter() *gin.Engine {
 	r := gin.Default()
 
-	r.Use(auth.SimpleAuthMiddleware())
-
-	//api := router.Group("/api/v1")
+	api := r.Group("/api/v1")
+	api.Use(auth.SimpleAuthMiddleware())
 	{
-		r.POST("/users", controller.CreateUser)
+		api.POST("/users", controller.CreateUser)
 		r.GET("/users", controller.GetAllUsers)
 		r.GET("/users/:id", controller.GetUser)
 		r.PUT("/users/:id", controller.UpdateUser)
