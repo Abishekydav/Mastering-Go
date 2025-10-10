@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net/http"
+	"task/config"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
@@ -11,18 +13,21 @@ import (
 
 var dummyToken string
 
-func InitializeDummyAuth() error {
+
+func InitializeAuth() error {
+	cfg = config.LoadConfig()
+	
 	if cfg == nil {
-		return errors.New("auth config not initialized")
+		return errors.New("failed to load config")
 	}
 
-	token, err := GenerateToken(cfg.AdminEmail)
+	token, err := GenerateToken(cfg.AdminEmail, cfg.Role)
 	if err != nil {
-		return fmt.Errorf("failed to generate dummy auth token: %w", err)
+		return fmt.Errorf("failed to generate token: %w", err)
 	}
 
 	dummyToken = token
-	log.Printf("Dummy authentication initialized with email: %s", cfg.AdminEmail)
+	log.Printf("Auth initialized - Email: %s, Role: %s", cfg.AdminEmail, cfg.Role)
 	return nil
 }
 
@@ -49,16 +54,27 @@ func ValidateToken(tokenString string) (*Claims, error) {
 	return nil, errors.New("invalid token")
 }
 
-func SimpleAuthMiddleware() gin.HandlerFunc {
+func AuthMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		err := InitializeAuth()
+		if err != nil {
+			log.Printf("Auth initialization failed: %v", err)
+			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "auth initialization failed"})
+			return
+		}
+
 		claims, err := ValidateToken(dummyToken)
 		if err != nil {
-			log.Printf("Background auth validation failed: %v", err)
-			c.Next()
+			log.Printf("Token validation failed: %v", err)
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "invalid token"})
 			return
 		}
 
 		c.Set("email", claims.Email)
+		c.Set("role", claims.Role) 
+		
+		log.Printf("Auth successful - Email: %s, Role: %s", claims.Email, claims.Role)
+		
 		c.Next()
 	}
 }

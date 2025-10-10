@@ -42,21 +42,13 @@ func GetUserByID(id uint) (*model.User, error) {
 	return user, nil
 }
 
-func GetAllUsers(page, pageSize int) ([]model.User, int64, error) {
-	if page < 1 {
-		page = 1
-	}
-	if pageSize < 1 || pageSize > 100 {
-		pageSize = 10
-	}
-
-	offset := (page - 1) * pageSize
-	users, total, err := db.GetAllUsers(pageSize, offset)
+func GetAllUsers() ([]model.User, error) {
+	users, err := db.GetAllUsers()
 	if err != nil {
-		return nil, 0, fmt.Errorf("failed to get users: %w", err)
+		return nil, fmt.Errorf("failed to get users: %w", err)
 	}
 
-	return users, total, nil
+	return users, nil
 }
 
 func UpdateUser(id uint, userUpdate *model.UserUpdate) (*model.User, error) {

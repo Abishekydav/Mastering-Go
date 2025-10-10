@@ -23,6 +23,7 @@ type Config struct {
 	ServerPort string
 	JWTSecret  string
 	AdminEmail string
+	Role 	   string
 }
 
 func LoadConfig() *Config {
@@ -40,6 +41,7 @@ func LoadConfig() *Config {
 		ServerPort: getEnv("SERVER_PORT", ":8080"),
 		JWTSecret:  getEnv("JWT_SECRET", "your-secret-key-change-in-production"),
 		AdminEmail: getEnv("ADMIN_EMAIL", "admin@example.com"),
+		Role: 		getEnv("ROLE", "user"),
 	}
 }
 
@@ -62,13 +64,13 @@ func InitDB(cfg *Config) error {
 		return fmt.Errorf("failed to connect to database: %w", err)
 	}
 
-	sqlDB, err := DB.DB()
-	if err != nil {
-		return fmt.Errorf("failed to get database instance: %w", err)
-	}
+	// sqlDB, err := DB.DB()
+	// if err != nil {
+	// 	return fmt.Errorf("failed to get database instance: %w", err)
+	// }
 
-	sqlDB.SetMaxIdleConns(10)
-	sqlDB.SetMaxOpenConns(100)
+	// sqlDB.SetMaxIdleConns(10)
+	// sqlDB.SetMaxOpenConns(100)
 
 	log.Println("Database connected successfully")
 	return nil

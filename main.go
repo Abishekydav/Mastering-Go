@@ -2,7 +2,7 @@ package main
 
 import (
 	"log"
-	"task/auth"
+	//"task/auth"
 	"task/config"
 	"task/db"
 	"task/routers"
@@ -11,11 +11,11 @@ import (
 func main() {
 	cfg := config.LoadConfig()
 
-	//auth.Init(cfg)
+	// auth.Init(cfg)
 
-	if err := auth.InitializeDummyAuth(); err != nil {
-		log.Fatal("Failed to initialize dummy auth:", err)
-	}
+	// if err := auth.InitializeDummyAuth(); err != nil {
+	// 	log.Fatal("Failed to initialize dummy auth:", err)
+	// }
 
 	if err := db.InitDB(cfg); err != nil {
 		log.Fatal("Failed to initialize database:", err)

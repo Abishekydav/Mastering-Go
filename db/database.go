@@ -44,22 +44,15 @@ func GetUserByID(id uint) (*model.User, error) {
 	return &user, nil
 }
 
-func GetAllUsers(limit, offset int) ([]model.User, int64, error) {
+func GetAllUsers() ([]model.User, error) {
 	var users []model.User
-	var total int64
 
-	db := GetDB()
-
-	if err := db.Model(&model.User{}).Count(&total).Error; err != nil {
-		return nil, 0, err
-	}
-
-	err := db.Limit(limit).Offset(offset).Order("id DESC").Find(&users).Error
+	err := GetDB().Order("id DESC").Find(&users).Error
 	if err != nil {
-		return nil, 0, err
+		return nil, err
 	}
 
-	return users, total, nil
+	return users, nil
 }
 
 func UpdateUser(user *model.User) error {
