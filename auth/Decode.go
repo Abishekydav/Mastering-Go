@@ -13,10 +13,8 @@ import (
 
 var dummyToken string
 
-
 func InitializeAuth() error {
 	cfg = config.LoadConfig()
-	
 	if cfg == nil {
 		return errors.New("failed to load config")
 	}
@@ -71,10 +69,13 @@ func AuthMiddleware() gin.HandlerFunc {
 		}
 
 		c.Set("email", claims.Email)
-		c.Set("role", claims.Role) 
-		
-		log.Printf("Auth successful - Email: %s, Role: %s", claims.Email, claims.Role)
-		
-		c.Next()
+		c.Set("role", claims.Role)
+		if cfg.AdminEmail == claims.Email && cfg.Role == claims.Role {
+			log.Printf("Auth successful - Email: %s, Role: %s", claims.Email, claims.Role)
+			c.Next()
+		} else {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "invalid token"})
+		}
+
 	}
 }
